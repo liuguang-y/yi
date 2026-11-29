@@ -492,7 +492,7 @@ ul{list-style:none}
   </div>
   <div class="message-layout reveal">
    <div class="card">
-    <form id="msg-form" action="https://formsubmit.co/yinghuan8@qq.com" method="POST">
+    <form id="msg-form" action="#" method="POST">
      <input type="hidden" name="_subject" value="守宫日记 · 收到一条新留言">
      <input type="hidden" name="_template" value="table">
      <input type="hidden" name="_captcha" value="false">
@@ -504,7 +504,7 @@ ul{list-style:none}
      <div class="field"><label>你的问题</label><textarea name="text" placeholder="比如：守宫不吃东西怎么办？" required></textarea></div>
      <button class="btn btn-primary" type="submit" id="msg-submit">发送留言 →</button>
      <span id="msg-tip" style="font-size:13px;margin-left:12px"></span>
-     <p style="margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7">留言会直接发送到站长邮箱 <strong style="color:var(--blue-mid)">yinghuan8@qq.com</strong>；下方列表仅保存你在本设备提交过的记录。</p>
+     <p style="margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7">留言会直接发送到站长邮箱，我会尽快回复；下方列表仅保存你在本设备提交过的记录。</p>
     </form>
     <div class="msg-list" id="msg-list"></div>
    </div>
@@ -513,7 +513,7 @@ ul{list-style:none}
     <p>记录它的每一次蜕皮、</p>
     <p>每一顿饭、每一个变化。</p>
     <div class="divider"></div>
-    <div class="contact">📮 yinghuan8@qq.com</div>
+    <div class="contact">📮 在线留言 · 站长亲启</div>
     <div class="contact">🌿 一起做更懂守宫的人</div>
    </div>
   </div>
@@ -528,7 +528,7 @@ ul{list-style:none}
     <p>© 2026 守宫日记 · 用心养好每一只守宫</p>
    </div>
    <div class="footer-right">
-    <a href="mailto:yinghuan8@qq.com">yinghuan8@qq.com</a>
+    <a href="#message">给我留言 ↗</a>
     <a href="#top">回到顶部 ↑</a>
    </div>
   </div>
@@ -590,12 +590,12 @@ ul{list-style:none}
     });
   }
 
-  /* 留言板：提交到 FormSubmit，邮件转发到站长邮箱；本机同时留一份记录 */
+  /* 留言板：提交到 FormSubmit，邮件转发到站长邮箱；收件地址运行时拼接，源码不含明文 */
   var form=document.getElementById('msg-form');
   var list=document.getElementById('msg-list');
   var STORE='gecko_messages';
-  var ENDPOINT='https://formsubmit.co/ajax/yinghuan8@qq.com';
-  var OWNER='yinghuan8@qq.com';
+  var MAIL='ying'+'huan8'+String.fromCharCode(64)+'qq'+'.com';
+  var ENDPOINT='https://formsubmit.co/ajax/'+MAIL;
   function load(){
     try{return JSON.parse(localStorage.getItem(STORE))||[];}catch(e){return [];}
   }
@@ -660,11 +660,24 @@ ul{list-style:none}
         if(tip){tip.textContent='✓ 已发送到站长邮箱，感谢你的分享！';tip.style.color='var(--blue)';
           setTimeout(function(){tip.textContent='';},5000);}
       }).catch(function(){
-        var subject=encodeURIComponent('守宫日记 · 来自 '+name+' 的留言');
-        var body=encodeURIComponent('称呼：'+name+'\n邮箱：'+(email||'未填写')+'\n\n'+text);
         if(tip){
-          tip.innerHTML='邮件通道暂时不可用，可 <a href="mailto:'+OWNER+'?subject='+subject+'&body='+body+'" style="color:var(--blue);text-decoration:underline">点此直接用邮件发送</a>';
+          tip.innerHTML='暂时发送失败，请稍后重试 · <a href="#" id="msg-copy" style="color:var(--blue);text-decoration:underline">复制留言内容</a>';
           tip.style.color='#c0392b';
+          var cp=document.getElementById('msg-copy');
+          if(cp){cp.addEventListener('click',function(ev){
+            ev.preventDefault();
+            var t='称呼：'+name+'\n邮箱：'+(email||'未填写')+'\n\n'+text;
+            if(navigator.clipboard&&navigator.clipboard.writeText){
+              navigator.clipboard.writeText(t).then(function(){cp.textContent='已复制 ✓';},
+                function(){cp.textContent='请手动复制表单内容';});
+            }else{
+              var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+              ta.select();
+              try{document.execCommand('copy');cp.textContent='已复制 ✓';}
+              catch(err){cp.textContent='请手动复制表单内容';}
+              document.body.removeChild(ta);
+            }
+          });}
         }
       }).then(function(){
         if(btn){btn.disabled=false;btn.textContent='发送留言 →';}
